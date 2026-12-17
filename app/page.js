@@ -30,7 +30,7 @@ export default async function Home() {
   return (
     <main>
       <Confetti />
-      <h1>Em Construção</h1>
+      <h1>Em Reforma</h1>
       <p>
         Estamos neste exato momento reconstruíndo o TabNews, um lugar na
         internet para quem trabalha com tecnologia e precisa consumir conteúdo
