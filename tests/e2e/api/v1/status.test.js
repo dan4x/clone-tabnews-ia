@@ -26,9 +26,3 @@ describe("GET /api/v1/status", () => {
     });
   });
 });
-
-describe("GET /api/v1/status (sem asserções)", () => {
-  test("responde sem conferir nada", async () => {
-    await fetch(`${inject("urlBase")}/api/v1/status`);
-  });
-});
