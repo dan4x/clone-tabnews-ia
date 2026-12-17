@@ -27,5 +27,8 @@ jobs:
       - name: Instala as dependências
         run: npm ci
 
+      - name: Sobe o banco de dados local
+        run: npm run services:up
+
       - name: Faz o build e executa os testes
         run: npm test

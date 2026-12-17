@@ -1,12 +1,16 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import database from "../infra/database.js";
 
 const PORTA = 3100;
 const URL_BASE = `http://localhost:${PORTA}`;
 
-// Sobe o build de produção (gerado por `next build`) antes dos testes
-// e o desliga ao final, mesmo que algum teste falhe.
+// Espera o banco aceitar conexões, sobe o build de produção (gerado por
+// `next build`) antes dos testes e o desliga ao final, mesmo que algum
+// teste falhe.
 export default async function setup({ provide }) {
+  await aguardarBanco();
+
   if (await servidorResponde()) {
     throw new Error(
       `A porta ${PORTA} já está em uso. Encerre o processo que a ocupa antes de rodar os testes.`,
@@ -45,6 +49,20 @@ async function aguardarServidor(tentativas = 60) {
     await esperar(500);
   }
   throw new Error(`O servidor não respondeu em ${URL_BASE}`);
+}
+
+async function aguardarBanco(tentativas = 60) {
+  for (let i = 0; i < tentativas; i++) {
+    try {
+      await database.query("SELECT 1;");
+      return;
+    } catch {
+      await esperar(500);
+    }
+  }
+  throw new Error(
+    "O banco de dados não respondeu. Ele está no ar? Rode `npm run services:up`.",
+  );
 }
 
 async function desligar(servidor) {
