@@ -7,10 +7,11 @@ export async function GET() {
   // própria conexão e a contagem de conexões abertas ficaria imprevisível.
   const versao = await database.query("SHOW server_version;");
   const maximoDeConexoes = await database.query("SHOW max_connections;");
-  const conexoesAbertas = await database.query({
-    text: "SELECT count(*)::int AS total FROM pg_stat_activity WHERE datname = $1;",
-    values: [process.env.POSTGRES_DB],
-  });
+  // Usa current_database() porque, com a DATABASE_URL, o nome do banco não
+  // está em nenhuma variável de ambiente.
+  const conexoesAbertas = await database.query(
+    "SELECT count(*)::int AS total FROM pg_stat_activity WHERE datname = current_database();",
+  );
 
   return Response.json({
     updated_at: atualizadoEm,
